@@ -194,12 +194,26 @@ static void test_shelf_photos(void)
     platform_say_with_photo(fr);
     CHECK(friend_stats(fr).photos_waiting > 0);
     CHECK(fr_shelf_create(&shelf, fr, 0, &config, str_lit("Echo")) >= 0);
+    {
+        /* Some filesystems stamp a write to the kernel's clock tick, so
+         * two saves a few milliseconds apart can carry the same time and
+         * the order below would be a coin toss. Put Sam a second back. */
+        struct timespec times[2];
+        struct stat     info;
+        snprintf(path, sizeof(path), "%s/sam.friend", shelf.dir);
+        CHECK(stat(path, &info) == 0);
+        times[0].tv_sec  = info.st_atime;
+        times[0].tv_nsec = 0;
+        times[1].tv_sec  = info.st_mtime - 1;
+        times[1].tv_nsec = 0;
+        CHECK(utimensat(AT_FDCWD, path, times, 0) == 0);
+    }
     index = fr_shelf_find(&shelf, "sam.friend", 10);
     CHECK(fr_shelf_open(&shelf, fr, 0, &config, index));
     CHECK(friend_stats(fr).photos == 2);
     CHECK(friend_stats(fr).photos_waiting == 0);
 
-    /* Newest first, to the nanosecond. */
+    /* Newest first. */
     CHECK(shelf.count == 2 &&
           strcmp(shelf.entries[0].file, "echo.friend") == 0);
 
