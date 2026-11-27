@@ -2043,18 +2043,28 @@ static Ui_Header_Box ui_header_layout(Ui_App *app, Ui_Rect pane)
     Ui_Header_Box box;
     f32           avatar = ui_s(app, 28.0f);
     f32           gap    = ui_s(app, 10.0f);
+
+    /* Room between the avatar's bottom and the stats line under it. */
+    f32           under_avatar = ui_s(app, 8.0f);
+
     f32           start;
 
     memset(&box, 0, sizeof(box));
     box.area   = ui_rect(pane.x, pane.y, pane.w,
                          ui_line_h(app, UI_TITLE) + ui_line_h(app, UI_SMALL) +
-                             ui_s(app, 26.0f));
+                             under_avatar + ui_s(app, 26.0f));
     box.name   = ui_lay(app, app->serif, friend_name(app->fr), UI_TITLE, 0);
     start      = pane.x + (pane.w - (avatar + gap + box.name.width)) * 0.5f;
     box.name_x = start + avatar + gap;
     box.name_y = pane.y + ui_s(app, 12.0f);
-    box.avatar = ui_rect(start, box.name_y + ui_s(app, 2.0f), avatar, avatar);
-    box.stats_y = box.name_y + ui_line_h(app, UI_TITLE);
+
+    /* Centred on the name's line, not hung from its top: hung, the circle
+     * sat a few points below the name and its bottom ran into the stats. */
+    box.avatar = ui_rect(start,
+                         box.name_y + (ui_line_h(app, UI_TITLE) - avatar) * 0.5f,
+                         avatar, avatar);
+
+    box.stats_y = box.name_y + ui_line_h(app, UI_TITLE) + under_avatar;
     return box;
 }
 
