@@ -27759,9 +27759,15 @@ KBTS_EXPORT int kbts_FontCount(void *Data, int Size)
 
 static kbts__cmap_subtable_pointer kbts__SelectCmapSubtable(kbts__cmap *Cmap, char *TableEnd, kbts__cmap_14 **Cmap14, kbts_u16 *ResultFormat)
 {
+  // friend-local patch: upstream ignored the encoding of each subtable and
+  // never updated the format it compared against, so the last non-trivial
+  // subtable won. Apple's fonts (Helvetica.ttc) list a Mac Roman table
+  // after the Unicode one, which mapped every non-ASCII code point to
+  // .notdef or to the wrong glyph. Here a subtable is scored: Unicode
+  // encodings first, then format precedence, then Windows over Unicode.
   kbts__cmap_subtable_pointer Result = KBTS__ZERO;
+  kbts_un BestScore = 0;
 
-  kbts_u16 PreferredFormat = 1;
   kbts_un Cmap_TableCount = kbts__ReadU16Unaligned(&Cmap->TableCount);
   KBTS__FOR(It, 0, Cmap_TableCount)
   {
@@ -27790,17 +27796,18 @@ static kbts__cmap_subtable_pointer kbts__SelectCmapSubtable(kbts__cmap *Cmap, ch
           }
         }
       }
-      else if(!Result.Subtable)
-      {
-        Result = Subtable;
-      }
       else if(Format < KBTS__ARRAY_LENGTH(kbts__CmapFormatPrecedence))
       {
-        kbts_u16 Precedence = kbts__CmapFormatPrecedence[Format];
-        kbts_u16 PreferredPrecedence = kbts__CmapFormatPrecedence[PreferredFormat];
+        kbts_un IsUnicode = (Subtable.PlatformId == 0) ||
+                            ((Subtable.PlatformId == 3) && ((Subtable.EncodingId == 1) || (Subtable.EncodingId == 10)));
+        kbts_un Score = 1 +
+                        (IsUnicode ? 1000 : 0) +
+                        (kbts_un)kbts__CmapFormatPrecedence[Format] * 10 +
+                        ((Subtable.PlatformId == 3) ? 1 : 0);
 
-        if((Precedence > PreferredPrecedence) || ((Precedence == PreferredPrecedence) && (Subtable.PlatformId == 3)))
+        if(Score > BestScore)
         {
+          BestScore = Score;
           Result = Subtable;
           if(ResultFormat)
           {
