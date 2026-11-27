@@ -92,9 +92,9 @@ ui)
     # compiled with our warnings off and ours with them on.
     $CC $STD -w $FLAGS -c frontend/sdl/ui_vendor.c -o "$OUT/ui_vendor.o"
     $CC $HOST $FLAGS $SDL_CFLAGS $HOST_INCLUDE \
-        -o "$OUT/friend_sdl" frontend/sdl/friend_sdl.c "$OUT/ui_vendor.o" \
+        -o "$OUT/friend-local" frontend/sdl/friend_sdl.c "$OUT/ui_vendor.o" \
         $LINK $SDL_LIBS
-    echo "built $OUT/friend_sdl"
+    echo "built $OUT/friend-local"
     ;;
 mbedtls)
     # Vendored TLS, built once and cached. mbedTLS is not written for a
@@ -292,7 +292,7 @@ dist)
             done
         done
         mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-        lipo -create build/arm64/friend_sdl build/x86_64/friend_sdl \
+        lipo -create build/arm64/friend-local build/x86_64/friend-local \
             -output "$APP/Contents/MacOS/friend-local"
         for T in $TOOLS; do
             lipo -create "build/arm64/$T" "build/x86_64/$T" -output "$STAGE/$T"
@@ -331,7 +331,7 @@ PLIST
         STAGE="dist/$NAME"
         for T in ui chat talk peek; do "$0" "$T" release; done
         mkdir -p "$STAGE"
-        cp "$OUT/friend_sdl" "$STAGE/friend-local"
+        cp "$OUT/friend-local" "$STAGE/friend-local"
         for T in $TOOLS; do cp "$OUT/$T" "$STAGE/"; done
         strip "$STAGE/friend-local" $(for T in $TOOLS; do echo "$STAGE/$T"; done)
         assets "$STAGE"

@@ -92,7 +92,7 @@ You need a C compiler and SDL3 (`brew install sdl3`, `pacman -S sdl3`, or
 
 ```sh
 ./build.sh ui
-GEMINI_KEY=... ./build/friend_sdl     # or OPENAI_KEY=...
+GEMINI_KEY=... ./build/friend-local   # or OPENAI_KEY=...
 ```
 
 Setting the key in the environment is optional; you can type it under
