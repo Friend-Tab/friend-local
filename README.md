@@ -10,6 +10,13 @@ There are two parts:
 - **frontends**, a few ready-made ones to get you going: a desktop app, a
   web version in a single `.html` file, and a terminal chat.
 
+[![A live chat in the desktop app](screenshots/live-chat.png)](screenshots/live-chat.mp4)
+
+<p>
+  <img src="screenshots/plant.png" width="49%" alt="Echo reacting to a photo of the cat knocking over a plant">
+  <img src="screenshots/goodnight.png" width="49%" alt="Echo telling the user to stop saying goodnight and go eat their pizza">
+</p>
+
 ## 1. Download your friend file
 
 Do this from friend.com while you still can. Each friend is a separate file,
